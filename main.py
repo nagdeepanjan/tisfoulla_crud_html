@@ -1,0 +1,63 @@
+from fastapi import FastAPI, Body
+from fastapi.responses import HTMLResponse
+
+app = FastAPI()
+
+menu = [
+    {
+        "id": 1,
+        "name": "Margherita Pizza",
+        "category": "Pizza",
+        "price": 12.99,
+        "available": True
+    },
+    {
+        "id": 2,
+        "name": "Pepperoni Pizza",
+        "category": "Pizza",
+        "price": 14.99,
+        "available": False
+    },
+    {
+        "id": 3,
+        "name": "BBQ Chicken Pizza",
+        "category": "Pizza",
+        "price": 16.99,
+        "available": True
+    },
+    {
+        "id": 4,
+        "name": "Garlic Bread",
+        "category": "Appetizer",
+        "price": 5.99,
+        "available": False
+    }
+]
+
+@app.get("/api/menu")
+def get_menu():
+    return menu
+
+@app.post("/api/menu")
+def create_menu_item(item=Body()):
+    menu.append(item)
+    return {"message": "Menu item created", "item": item}
+
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
+def home():
+    html = "<h1>🍉Restaurant Menu</h1>"
+    for item in menu:
+        status = "Available" if item["available"] else "Not available"
+        statuscolor = "green" if item["available"] else "red"
+        html += f'''
+             <div style="border:1px solid #ccc; padding:20px; width:300px; border-radius: 8px; margin-top:20px;">
+                <h3>{item["name"]}</h3>
+                <p>Price: ${item["price"]}</p>
+                <p>Category: {item["category"]}</p>
+                <p>Status: <span style="color:{statuscolor};font-weight:bold">
+                    {status}</span>
+                </p>
+              </div>
+            
+        '''
+    return html
