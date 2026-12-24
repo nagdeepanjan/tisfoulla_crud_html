@@ -1,5 +1,5 @@
-from fastapi import FastAPI, Body
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI, Body, status
+from fastapi.responses import HTMLResponse, JSONResponse
 
 app = FastAPI()
 
@@ -37,6 +37,14 @@ menu = [
 @app.get("/api/menu")
 def get_menu():
     return menu
+
+@app.get("/api/menu/{id}")
+def get_menu_item(id: int):
+    for item in menu:
+        if item["id"] == id:
+            return item
+    return JSONResponse(status_code=status.HTTP_404_NOT_FOUND, content={"error": "Menu item not found"})
+
 
 @app.post("/api/menu")
 def create_menu_item(item=Body()):
