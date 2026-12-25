@@ -83,3 +83,11 @@ def home():
             
         '''
     return html
+
+@app.put("/api/menu/{id}")
+def update_menu_item(id: int, updated_item=Body()):
+    for index, item in enumerate(menu):
+        if item["id"] == id:
+            menu[index]=updated_item
+            return {"message": "Menu item updated", "item": updated_item}
+    return JSONResponse(status_code=status.HTTP_404_NOT_FOUND, content={"message": "Menu item not found"})
