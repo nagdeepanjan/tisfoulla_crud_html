@@ -35,10 +35,24 @@ menu = [
 ]
 
 @app.get("/api/menu")
-def get_menu():
-    return menu
+def get_menu(category:str=None,status:bool=None, sort:str=None):
+    #QUERY PARAMETERS
+    result=[]
+    for item in menu:
+        if category and category.lower() != item["category"].lower():
+            continue
+        if status is not None and status != item["available"]:
+            continue
+        result.append(item)
+
+    if sort == "asc":
+        result.sort(key=lambda item: item["price"])
+    elif sort == "desc":
+        result.sort(key=lambda item: item["price"], reverse=True)
+    return result
 
 @app.get("/api/menu/{id}")
+#PATH PARAMETERS
 def get_menu_item(id: int):
     for item in menu:
         if item["id"] == id:
