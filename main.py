@@ -1,5 +1,6 @@
 from fastapi import FastAPI, Body, status
 from fastapi.responses import HTMLResponse, JSONResponse
+from pip._internal.cli import status_codes
 
 app = FastAPI()
 
@@ -91,3 +92,11 @@ def update_menu_item(id: int, updated_item=Body()):
             menu[index]=updated_item
             return {"message": "Menu item updated", "item": updated_item}
     return JSONResponse(status_code=status.HTTP_404_NOT_FOUND, content={"message": "Menu item not found"})
+
+@app.delete("/api/menu/{id}")
+def delete_menu_item(id: int):
+    for item in menu:
+        if item["id"] == id:
+            menu.remove(item)
+            return {"message": "Menu item deleted", "item": item}
+    return JSONResponse(status_code=status.HTTP_404_NOT_FOUND, content={"message": "Menu item not found" })
